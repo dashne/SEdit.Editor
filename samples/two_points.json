@@ -1,0 +1,7 @@
+{
+  "entry": "P1",
+  "nodes": [
+    { "type": "point", "id": "P1", "next": "P2" },
+    { "type": "point", "id": "P2", "from": "P1", "dx": "3.6", "dy": "0", "linkCode": "" }
+  ]
+}

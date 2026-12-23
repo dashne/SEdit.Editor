@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<Category xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <ItemID idValue="{{{CategoryId}}}" />
+  <Properties>
+    <ItemName>Category1</ItemName>
+    <Images>
+      <Image cx="93" cy="123" />
+    </Images>
+  </Properties>
+  <CustomData />
+  <Source />
+  <Palettes />
+  <Packages />
+  <Tools>
+    <Tool Name="{{ToolName}}">
+      <ItemID idValue="{{{ToolId}}}" />
+      <Properties>
+        <ItemName>{{ToolName}}</ItemName>
+        <Images>
+          <Image cx="64" cy="64" />
+        </Images>
+        <ToolTip>Version: 0.1</ToolTip>
+        <Help>
+          <HelpFile />
+          <HelpCommand />
+          <HelpData />
+        </Help>
+      </Properties>
+      <Source />
+      <StockToolRef idValue="{7F55AAC0-0256-48D7-BFA5-914702663FDE}" />
+      <Data>
+        <AeccDbSubassembly>
+          <GeometryGenerateMode>UseDotNet</GeometryGenerateMode>
+          <DotNetClass Assembly="{{Base}}.xaml">Subassembly.{{ToolName}}</DotNetClass>
+          <Version>0.1</Version>
+          <Params />
+        </AeccDbSubassembly>
+        <Units>m</Units>
+      </Data>
+    </Tool>
+  </Tools>
+  <StockTools />
+</Category>

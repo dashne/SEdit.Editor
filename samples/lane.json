@@ -1,0 +1,9 @@
+{
+  "parameters": [ { "name": "Width", "default": 3.6 }, { "name": "Slope", "default": -0.02 } ],
+  "entry": "P1",
+  "nodes": [
+    { "type": "point", "id": "P1", "next": "P2" },
+    { "type": "point", "id": "P2", "from": "P1", "dx": "Width", "slope": "Slope", "linkCode": "Top", "next": "P3" },
+    { "type": "point", "id": "P3", "from": "P2", "dx": "0.3", "dy": "-0.5", "linkCode": "Face" }
+  ]
+}
