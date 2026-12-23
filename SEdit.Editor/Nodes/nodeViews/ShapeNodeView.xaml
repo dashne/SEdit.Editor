@@ -1,0 +1,75 @@
+<UserControl x:Class="SEdit.Editor.Nodes.nodeViews.ShapeNodeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:SEdit.Editor.Nodes.nodeViews">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    </UserControl.Resources>
+    <StackPanel>
+        <views:NodeContentView />
+        <StackPanel Width="190" Margin="10,-2,10,8">
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsExpanded}" Value="False">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Button Command="{Binding PickShapeAreaCommand}"
+                        ToolTip="Pick the boundary links by clicking inside a closed area."
+                        AutomationProperties.Name="Pick area"
+                        Style="{DynamicResource ShapePickerIconButton}" Margin="0,0,6,0">
+                    <Image Source="{DynamicResource PickAreaIcon}" Width="22" Height="22" Stretch="Uniform" IsHitTestVisible="False" />
+                </Button>
+                <Button Grid.Column="1" Command="{Binding PickShapeLinksCommand}"
+                        ToolTip="Pick the boundary by selecting links one by one."
+                        AutomationProperties.Name="Pick links"
+                        Style="{DynamicResource ShapePickerIconButton}">
+                    <Image Source="{DynamicResource PickLinksIcon}" Width="22" Height="22" Stretch="Uniform" IsHitTestVisible="False" />
+                </Button>
+                <Button Grid.Column="2" Command="{Binding PickShapeFromListCommand}" Content="List" Width="46"
+                        Foreground="#E5E5EA" Margin="6,0,0,0"
+                        ToolTip="Choose the links from a list (also links on a branch that is not in the preview)."
+                        Style="{DynamicResource ShapePickerIconButton}" />
+            </Grid>
+            <StackPanel Margin="0,4,0,0" Visibility="{Binding IsPickingShape, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Foreground="#BFC5CE" FontSize="16" TextWrapping="Wrap">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Text" Value="Click in a closed area in the preview" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsPickingShapeLinks}" Value="True">
+                                    <Setter Property="Text" Value="Select boundary links in the preview" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                    <Button Content="Apply links" Command="{Binding FinishShapeLinksCommand}" Margin="0,0,4,0">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Setter Property="Foreground" Value="#E0E0E0" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsPickingShapeLinks}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Button Content="Cancel" Command="{Binding CancelShapePickCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

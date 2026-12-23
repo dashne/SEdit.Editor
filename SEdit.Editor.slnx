@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="SEdit.Core/SEdit.Core.csproj" />
+  <Project Path="SEdit.Editor/SEdit.Editor.csproj" />
+  <Project Path="SEdit.Tests/SEdit.Tests.csproj" />
+</Solution>

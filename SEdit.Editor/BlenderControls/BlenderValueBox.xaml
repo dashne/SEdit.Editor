@@ -1,0 +1,46 @@
+<UserControl x:Class="BlenderControls.BlenderValueBox"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:editor="clr-namespace:SEdit.Editor"
+             MinHeight="22"
+             Cursor="SizeWE"
+             Focusable="False">
+    <Border x:Name="Chrome" CornerRadius="4" Padding="8,0" SnapsToDevicePixels="True">
+        <Border.Style>
+            <Style TargetType="Border">
+                <Setter Property="Background" Value="#545454" />
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="#656565" />
+                    </Trigger>
+                    <DataTrigger Binding="{Binding IsEditing, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" Value="True">
+                        <Setter Property="Background" Value="#1D1D1D" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Border.Style>
+        <Grid>
+            <Grid x:Name="DisplayLayer">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="LabelText" Grid.Column="0" VerticalAlignment="Center"
+                           Foreground="#E6E6E6" TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="ValueText" Grid.Column="1" Margin="12,0,0,0"
+                           VerticalAlignment="Center" Foreground="#E6E6E6" />
+            </Grid>
+            <editor:AutoCompleteTextBox x:Name="Editor" Visibility="Collapsed" VerticalAlignment="Center"
+                                        Foreground="White" CaretBrush="White" SelectionBrush="#4772B3"
+                                        SelectionTextBrush="White" Background="Transparent" BorderThickness="0" Padding="0"
+                                        Provider="{Binding SuggestionProvider, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                        PreviewKeyDown="Editor_PreviewKeyDown" LostKeyboardFocus="Editor_LostKeyboardFocus">
+                <editor:AutoCompleteTextBox.Template>
+                    <ControlTemplate TargetType="editor:AutoCompleteTextBox">
+                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False" />
+                    </ControlTemplate>
+                </editor:AutoCompleteTextBox.Template>
+            </editor:AutoCompleteTextBox>
+        </Grid>
+    </Border>
+</UserControl>
