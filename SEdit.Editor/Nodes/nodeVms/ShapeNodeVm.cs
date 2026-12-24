@@ -1,4 +1,5 @@
 using System.Windows.Input;
+using SEdit.Core;
 
 namespace SEdit.Editor.Nodes.nodeVms;
 
@@ -20,4 +21,6 @@ public sealed class ShapeNodeVm : NodeVm
         IsPickingShape = isPicking;
         IsPickingShapeLinks = isPickingLinks;
     }
+
+    public override string? LinksValue(Node node) => ((ShapeNode)node).Links;
 }

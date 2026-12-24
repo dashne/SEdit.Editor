@@ -19,4 +19,16 @@ public sealed class PropertyNodeVm : NodeVm
     {
         AddValueOutput("data:Value", ((PropertyNode)node).Property, GraphEditor.OutputType(node)!.Value);
     }
+
+    public override bool IsBooleanField(string name) => name is "ExtendLink1" or "ExtendLink2";
+
+    public override IReadOnlyList<string>? Choices(Node node, string name, Graph root)
+    {
+        if (name != "Property") return null;
+        var property = (PropertyNode)node;
+        string? sourceId = property.DataInputs?.GetValueOrDefault("Element");
+        Node? source = GraphEditor.Flatten(root).Nodes.FirstOrDefault(candidate =>
+            string.Equals(candidate.Id, sourceId, StringComparison.OrdinalIgnoreCase));
+        return PropertyNode.PropertiesFor(source, property.DataInputPorts?.GetValueOrDefault("Element")).ToList();
+    }
 }

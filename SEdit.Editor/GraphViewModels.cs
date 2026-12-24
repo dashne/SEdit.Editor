@@ -626,54 +626,35 @@ public sealed class GraphVm : Observable
         foreach (NodeVm nodeVm in Nodes)
             if (models.TryGetValue(nodeVm.Id, out Node? model))
             {
-                RefreshReferenceOptions(nodeVm.Fields, model);
-                RefreshConnectedLinkField(nodeVm.Fields, model);
+                RefreshReferenceOptions(nodeVm.Fields, model, nodeVm);
+                RefreshConnectedLinkField(nodeVm.Fields, model, nodeVm);
             }
         if (_selected != null && models.TryGetValue(_selected.Id, out Node? selectedModel))
         {
-            RefreshReferenceOptions(Fields, selectedModel);
-            RefreshConnectedLinkField(Fields, selectedModel);
+            RefreshReferenceOptions(Fields, selectedModel, _selected);
+            RefreshConnectedLinkField(Fields, selectedModel, _selected);
         }
     }
 
-    private void RefreshConnectedLinkField(IEnumerable<FieldVm> fields, Node node)
+    private void RefreshConnectedLinkField(IEnumerable<FieldVm> fields, Node node, NodeVm kind)
     {
-        if (node is not (OffsetGeometryNode or LoopGeometryNode or ShapeNode)) return;
-        FieldVm? field = fields.FirstOrDefault(candidate => candidate.Name == "Links");
-        if (field == null) return;
-        string value = node switch
-        {
-            OffsetGeometryNode offset => offset.Links,
-            LoopGeometryNode loop => loop.Links,
-            ShapeNode shape => shape.Links,
-            _ => ""
-        };
-        field.RefreshValue(ConnectedLinkDisplayValue(node, value));
+        if (kind.LinksValue(node) is not { } value) return;
+        fields.FirstOrDefault(candidate => candidate.Name == "Links")?.RefreshValue(ConnectedLinkDisplayValue(node, value));
     }
 
-    private void RefreshReferenceOptions(IEnumerable<FieldVm> fields, Node node)
+    private void RefreshReferenceOptions(IEnumerable<FieldVm> fields, Node node, NodeVm kind)
     {
         foreach (FieldVm field in fields)
         {
-            if (IsLinkReferenceField(node, field.Name))
+            if (kind.IsRefreshedLinkChoice(field.Name))
                 field.SetOptions(LinkOptions(node.Id));
-            else if (IsPointReferenceField(node, field.Name))
+            else if (kind.IsOriginReference(field.Name))
                 field.SetOptions(PointOptions(node.Id));
-            else if (node is LinkNode && field.Name is "Start" or "End")
-                field.SetOptions(PointOptions(node.Id));
-            else if (node is CallNode && field.Name == "At")
+            else if (kind.IsPointOnlyReference(field.Name))
                 field.SetOptions(PointOptions(node.Id, includeOrigin: false));
         }
     }
 
-    private static bool IsLinkReferenceField(Node node, string name) =>
-        (node is AuxiliaryIntersectionNode or IntersectionPointNode) && name is "Link1" or "Link2" or "Link" ||
-        node is FilletArcNode && name is "FirstLink" or "SecondLink";
-
-    private static bool IsPointReferenceField(Node node, string name) =>
-        ((node is AuxiliaryCurveNode or CurveNode) && name is "StartPoint" or "CenterPoint" or "ArcPoint" or "EndPoint") ||
-        ((node is AuxiliaryIntersectionNode or IntersectionPointNode) && name is "Point" or "Point1" or "Point2") ||
-        (node is PointNode && name is "From" or "ReferencePoint" or "DestinationPoint");
     public TargetParameterVm? SelectedTargetParameter
     {
         get => _selectedTargetParameter;
@@ -1162,7 +1143,7 @@ public sealed class GraphVm : Observable
             vm.Location = location;
             
             vm.Moved = n => { _graph = GraphEditor.Move(_graph, n.Id, n.Location.X, n.Location.Y); Commit(); if (!_loading) _changed(_root, false); };
-            PopulateFields(vm.Fields, node, vm);
+            PopulateFields(vm.Fields, node, vm, vm.DataInputs.Values);
             Nodes.Add(vm);
         }
 
@@ -1676,124 +1657,52 @@ public sealed class GraphVm : Observable
         var node = _graph.Nodes.FirstOrDefault(n => n.Id == _selected?.Id);
         if (node == null) return;
 
-        PopulateFields(Fields, node, null);
+        PopulateFields(Fields, node, _selected!, []);
         var selectedPins = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var pin in GraphEditor.Pins(node))
             if (!string.IsNullOrEmpty(GraphEditor.GetPin(node, pin)) && selectedPins.Add(pin))
                 SelectedPins.Add(pin);
     }
 
-    private void PopulateFields(ObservableCollection<FieldVm> destination, Node node, NodeVm? nodeVm = null)
+    private void PopulateFields(ObservableCollection<FieldVm> destination, Node node, NodeVm kind, IEnumerable<ConnectorVm> ports)
     {
         foreach (var (name, value) in GraphEditor.Fields(node))
         {
-            bool isReference = GraphEditor.IsGeometryReferenceInput(node, name) || node switch
-            {
-                AuxiliaryCurveNode or CurveNode => name is "StartPoint" or "CenterPoint" or "ArcPoint" or "EndPoint",
-                AuxiliarySurfaceLinkNode or SurfaceLinkNode => false,
-                AuxiliaryIntersectionNode or IntersectionPointNode => name is "Link1" or "Link2" or "Link" or "Point" or "Point1" or "Point2",
-                AuxiliaryMarkPointNode => name == "From",
-                PointNode => name == "From",
-                LinkNode => name is "Start" or "End",
-                CallNode => name == "At",
-                _ => false
-            };
-            if (node is OffsetGeometryNode or LoopGeometryNode && name == "Links") isReference = false;
-            bool isPointReference = (node is AuxiliaryCurveNode or CurveNode) && name is "StartPoint" or "CenterPoint" or "ArcPoint" or "EndPoint"
-                || (node is AuxiliaryIntersectionNode or IntersectionPointNode) && name is "Point" or "Point1" or "Point2"
-                || node is PointNode && name is "From" or "ReferencePoint" or "DestinationPoint";
-            bool isOriginReference = isPointReference || node is LinkNode && name is "Start" or "End";
-            isReference |= isPointReference;
-            IReadOnlyList<string> options = (node is AuxiliaryIntersectionNode or IntersectionPointNode) && name is "Link1" or "Link2" or "Link"
-                ? LinkOptions(node.Id)
-                : node is DaylightRoundingNode && name == "DaylightLink"
-                ? LinkOptions(node.Id)
-                : isReference
-                ? PointOptions(node.Id, isOriginReference)
-                : (node is AuxiliaryCurveNode or CurveNode) && name == "CreationType"
-                    ? AuxiliaryCurveNode.CreationTypes
-                : (node is AuxiliaryIntersectionNode or IntersectionPointNode) && name == "IntersectionType"
-                    ? AuxiliaryIntersectionNode.IntersectionTypes
-                : (node is AuxiliarySurfaceLinkNode or SurfaceLinkNode) && name is "SurfaceTarget" or "StartOffsetTarget" or "EndOffsetTarget"
-                    ? TargetOptions(name)
-                : node is DaylightRoundingNode && name == "SurfaceTarget"
-                    ? TargetOptions(name)
-                : node is DaylightRoundingNode && name == "RoundOption"
-                    ? DaylightRoundingNode.RoundOptions
-                : node is DaylightRoundingNode && name == "RoundBy"
-                    ? DaylightRoundingNode.RoundByOptions
-                : node is FilletArcNode && name == "RoundBy"
-                    ? FilletArcNode.RoundByOptions
-                : node is LoopGeometryNode && name == "SurfaceTarget"
-                    ? TargetOptions(name)
-                : node is PointNode && name == "GeometryType"
-                    ? PointNode.GeometryTypes.ToList()
-                : node is PointNode && name is "SurfaceTarget" or "OffsetTarget" or "ElevationTarget"
-                    ? TargetOptions(name)
-                : node is PointNode && name == "Superelevation"
-                    ? PointNode.SuperelevationTypes.ToList()
-                : node is PropertyNode propertyNode && name == "Property"
-                    //? PropertyNode.PropertiesFor(_graph.Nodes.FirstOrDefault(candidate =>
-                    ? PropertyNode.PropertiesFor(GraphEditor.Flatten(_root).Nodes.FirstOrDefault(candidate =>
-                        string.Equals(candidate.Id, propertyNode.DataInputs?.GetValueOrDefault("Element"), StringComparison.OrdinalIgnoreCase)),
-                        propertyNode.DataInputPorts?.GetValueOrDefault("Element")).ToList()
-                : node is MathNode && name == "Operation"
-                    ? MathNode.Operations.ToList()
-                : node is LogicNode && name == "Operation"
-                    ? LogicNode.Operations.ToList()
-                : Array.Empty<string>();
-            bool isTarget = node is PointNode && name is "SurfaceTarget" or "OffsetTarget" or "ElevationTarget"
-                || (node is AuxiliarySurfaceLinkNode or SurfaceLinkNode) && name is "SurfaceTarget" or "StartOffsetTarget" or "EndOffsetTarget"
-                || node is DaylightRoundingNode && name == "SurfaceTarget"
-                || node is LoopGeometryNode && name == "SurfaceTarget";
+            bool isReference = kind.IsReference(node, name);
+            bool isOriginReference = kind.IsOriginReference(name);
+            bool isTarget = kind.IsTargetField(name);
+            IReadOnlyList<string> options = kind.IsLinkChoice(name) ? LinkOptions(node.Id)
+                : isReference ? PointOptions(node.Id, isOriginReference)
+                : isTarget ? TargetOptions(name)
+                : kind.Choices(node, name, _root) ?? Array.Empty<string>();
+
             string displayValue = isOriginReference && value.Length == 0 ? "Origin"
                 : isTarget && value.Length == 0 ? "None" : value;
-            if (name == "Links" && node is (OffsetGeometryNode or LoopGeometryNode or ShapeNode))
-            {
+            if (name == "Links" && kind.LinksValue(node) != null)
                 displayValue = ConnectedLinkDisplayValue(node, value);
-            }
-            bool isLinkCode = node is PointNode && name == "LinkCode" || node is AuxiliaryPointNode && name == "AddLink";
+
+            bool isLinkCode = kind.IsLinkCodeField(node, name);
             bool canToggleLink = isLinkCode && node is PointNode point && GraphEditor.HasPointFrom(point);
-            bool isBoolean = node is PointNode && name is "ReverseAngleReference" or "ReverseSlopeDirection"
-                || (node is AuxiliaryIntersectionNode or IntersectionPointNode) && (name.StartsWith("Extend", StringComparison.Ordinal) || name is "ReverseSlope" or "ReverseSlope1" or "ReverseSlope2")
-                || node is PropertyNode && name is "ExtendLink1" or "ExtendLink2";
-            string? labelOverride = node is PointNode pointNode ? (name, pointNode.GeometryType) switch
-            {
-                ("OffsetTarget", _) => "Offset",
-                ("ElevationTarget", _) => "Elev.",
-                ("Superelevation", _) => "Super",
-                _ => null
-            } : null;
-            IReadOnlyList<ConnectorVm> inputConnectors = nodeVm == null
-                ? Array.Empty<ConnectorVm>()
-                : nodeVm.DataInputs.Values
-                    .Where(connector => connector.Field == name || name == "Links" && GraphEditor.IsMultiLinkInput(node, connector.Field))
-                    .ToList();
-            bool isInputConnected = node is PointNode pointWithInputs && pointWithInputs.ValueInputs?.ContainsKey(name) == true ||
-                (name != "Links" || node is not (OffsetGeometryNode or LoopGeometryNode)) && node.DataInputs?.ContainsKey(name) == true;
-            Action? openLinkPicker = (node is OffsetGeometryNode or LoopGeometryNode) && name == "Links"
+            IReadOnlyList<ConnectorVm> inputConnectors = ports
+                .Where(connector => connector.Field == name || name == "Links" && GraphEditor.IsMultiLinkInput(node, connector.Field))
+                .ToList();
+            Action? openLinkPicker = kind.HasLinkPicker(name)
                 ? () => LinkListPickRequested?.Invoke(node.Id, name)
                 : null;
+
             destination.Add(new FieldVm(name, displayValue, (field, text) =>
             {
                 string id = node.Id;
                 Edit(g => GraphEditor.SetField(g, id, field, text is "Origin" or "None" ? "" : text));
             },
-            //(text, caret, force) => Completion.Suggest(_graph, node.Id, name, text, caret, force), isReference, options,
             (text, caret, force) => Completion.Suggest(GraphEditor.Flatten(_root), node.Id, name, text, caret, force), isReference, options,
-            isLinkCode, canToggleLink, enabled =>
-            {
-                string id = node.Id;
-                Edit(g => node is AuxiliaryPointNode
-                    ? GraphEditor.SetField(g, id, "AddLink", enabled.ToString())
-                    : GraphEditor.SetPointLinkEnabled(g, id, enabled));
-            }, isBoolean, bool.TryParse(value, out bool boolValue) && boolValue, enabled =>
+            isLinkCode, canToggleLink, enabled => Edit(g => kind.SetLinkEnabled(g, node, enabled)),
+            kind.IsBooleanField(name), bool.TryParse(value, out bool boolValue) && boolValue, enabled =>
             {
                 string id = node.Id;
                 Edit(g => GraphEditor.SetField(g, id, name, enabled.ToString()));
-            }, labelOverride, node is AuxiliaryPointNode auxiliaryPoint ? auxiliaryPoint.AddLink
-                : node is PointNode pointWithLink && pointWithLink.LinkCode != null,
-                inputConnectors, isInputConnected, openLinkPicker));
+            }, kind.FieldLabel(name), kind.IsLinkEnabled(node),
+                inputConnectors, kind.IsInputConnected(node, name), openLinkPicker));
         }
     }
 
@@ -1864,4 +1773,4 @@ public sealed class GraphVm : Observable
     public event Action? ErrorChanged;
     private void OnError() => ErrorChanged?.Invoke();
 
-}
+}

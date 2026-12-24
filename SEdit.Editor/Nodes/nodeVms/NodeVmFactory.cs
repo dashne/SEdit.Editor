@@ -32,11 +32,17 @@ internal static class NodeVmFactory
     {
         NodeVm vm = node switch
         {
+            IntersectionPointNode or AuxiliaryIntersectionNode => new IntersectionNodeVm(),
             PointNode => new PointNodeVm(),
+            AuxiliaryCurveNode or CurveNode => new CurveNodeVm(),
+            AuxiliarySurfaceLinkNode or SurfaceLinkNode => new SurfaceLinkNodeVm(),
+            DaylightRoundingNode => new DaylightRoundingNodeVm(),
+            FilletArcNode => new FilletArcNodeVm(),
             OffsetGeometryNode => new OffsetGeometryNodeVm(),
             LoopGeometryNode => new LoopGeometryNodeVm(),
             LinkNode => new LinkNodeVm(),
             ShapeNode => new ShapeNodeVm(),
+            CallNode => new CallNodeVm(),
             BranchNode => new BranchNodeVm(),
             LayoutModeNode => new LayoutModeNodeVm(),
             SetNode => new SetNodeVm(),

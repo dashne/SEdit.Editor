@@ -103,6 +103,28 @@ public class NodeVm : Observable
     protected void AddValueOutput(string pin, string title, DataType type)
         => Outputs.Add(new ConnectorVm { Node = this, Pin = pin, Title = title, IsValuePort = true, DataType = type });
 
+    // ---- property fields ----
+    public virtual bool IsReference(Node node, string name) => GraphEditor.IsGeometryReferenceInput(node, name);
+    /// <summary>The field lists the earlier points.</summary>
+    public virtual bool IsPointReference(string name) => false;
+    /// <summary>An empty value of this field means the origin.</summary>
+    public virtual bool IsOriginReference(string name) => IsPointReference(name);
+    /// <summary>The field is a point list without the origin.</summary>
+    public virtual bool IsPointOnlyReference(string name) => false;
+    public virtual bool IsLinkChoice(string name) => false;
+    public virtual bool IsRefreshedLinkChoice(string name) => false;
+    public virtual bool IsTargetField(string name) => false;
+    public virtual bool IsBooleanField(string name) => false;
+    public virtual bool IsLinkCodeField(Node node, string name) => false;
+    public virtual bool HasLinkPicker(string name) => false;
+    public virtual bool IsLinkEnabled(Node node) => false;
+    public virtual string? FieldLabel(string name) => null;
+    public virtual IReadOnlyList<string>? Choices(Node node, string name, Graph root) => null;
+    /// <summary>The text of the Links field, for nodes that list connected links in it.</summary>
+    public virtual string? LinksValue(Node node) => null;
+    public virtual bool IsInputConnected(Node node, string name) => node.DataInputs?.ContainsKey(name) == true;
+    public virtual Graph SetLinkEnabled(Graph graph, Node node, bool enabled) => GraphEditor.SetPointLinkEnabled(graph, node.Id, enabled);
+
     public Point Location
     {
         get => _location;
