@@ -7,6 +7,7 @@ namespace SEdit.Editor.Nodes.nodeVms;
 
 public class NodeVm : Observable
 {
+    public string NodeType { get; set; } = "";
     private Point _location;
     private string _error = "";
     //private bool _isPickingShape;

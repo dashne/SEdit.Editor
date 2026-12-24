@@ -7,6 +7,15 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Theme.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="NodeExtras" TargetType="StackPanel">
+                <Setter Property="Width" Value="190" />
+                <Setter Property="Margin" Value="10,0" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsExpanded}" Value="False">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

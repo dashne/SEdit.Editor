@@ -54,6 +54,7 @@ internal static class NodeVmFactory
             _ => new NodeVm()
         };
 
+        vm.NodeType = node.GetType().Name;
         vm.Id = node.Id;
         vm.Title = title;
         vm.Summary = summary;

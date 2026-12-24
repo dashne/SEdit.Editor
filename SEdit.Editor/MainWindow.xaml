@@ -10,42 +10,8 @@
         Title="SEdit" Width="1440" Height="860" AllowDrop="True" Drop="OnDrop" Closing="OnClosing">
     <Window.Resources>
         <ResourceDictionary>
-        <ResourceDictionary.MergedDictionaries>
-            <ResourceDictionary Source="Nodes/nodeViews/AuxiliaryIntersectionNodeView.xaml" />
-            <ResourceDictionary Source="Nodes/nodeViews/AuxiliaryMarkPointNodeView.xaml" />
-            <ResourceDictionary Source="Nodes/nodeViews/AuxiliaryPointNodeView.xaml" />
-            <ResourceDictionary Source="Nodes/nodeViews/IntersectionPointNodeView.xaml" />
-            <ResourceDictionary Source="Nodes/nodeViews/GetMarkPointNodeView.xaml" />
-            <ResourceDictionary Source="Nodes/nodeViews/PointNodeView.xaml" />
-            <ResourceDictionary Source="Nodes/nodeViews/AuxiliaryCurveNodeView.xaml" />
-            <ResourceDictionary Source="Nodes/nodeViews/AuxiliarySurfaceLinkNodeView.xaml" />
-            <ResourceDictionary Source="Nodes/nodeViews/AuxiliaryLinkNodeView.xaml" />
-            <ResourceDictionary Source="Nodes/nodeViews/SurfaceLinkNodeView.xaml" />
-            <ResourceDictionary Source="Nodes/nodeViews/CurveNodeView.xaml" />
-            <ResourceDictionary Source="Nodes/nodeViews/DaylightRoundingNodeView.xaml" />
-            <ResourceDictionary Source="Nodes/nodeViews/FilletArcNodeView.xaml" />
-            <ResourceDictionary Source="Nodes/nodeViews/OffsetGeometryNodeView.xaml" />
-            <ResourceDictionary Source="Nodes/nodeViews/LoopGeometryNodeView.xaml" />
-            <ResourceDictionary Source="Nodes/nodeViews/LinkNodeView.xaml" />
-            <ResourceDictionary Source="Nodes/nodeViews/LayoutModeNodeView.xaml" />
-            <ResourceDictionary Source="Nodes/nodeViews/BaselineNodeView.xaml" />
-            <ResourceDictionary Source="Nodes/nodeViews/SENodeView.xaml" />
-            <ResourceDictionary Source="Nodes/nodeViews/CantNodeView.xaml" />
-            <ResourceDictionary Source="Nodes/nodeViews/SetNodeView.xaml" />
-            <ResourceDictionary Source="Nodes/nodeViews/BranchNodeView.xaml" />
-            <ResourceDictionary Source="Nodes/nodeViews/LoopNodeView.xaml" />
-            <ResourceDictionary Source="Nodes/nodeViews/CallNodeView.xaml" />
-            <!-- <ResourceDictionary Source="Nodes/nodeViews/ShapeNodeView.xaml" /> -->
-            <ResourceDictionary Source="Nodes/nodeViews/OutputNodeView.xaml" />
-            <ResourceDictionary Source="Nodes/nodeViews/PropertyNodeView.xaml" />
-            <ResourceDictionary Source="Nodes/nodeViews/MathNodeView.xaml" />
-            <ResourceDictionary Source="Nodes/nodeViews/LogicNodeView.xaml" />
-            <ResourceDictionary Source="Nodes/nodeViews/GroupNodeView.xaml" />
-        </ResourceDictionary.MergedDictionaries>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
-        <DataTemplate DataType="{x:Type nodeVms:ShapeNodeVm}">
-            <views:ShapeNodeView />
-        </DataTemplate>
+        <views:NodeViewSelector x:Key="NodeViewSelector" />
             <DrawingImage x:Key="NodePointIcon">
             <DrawingImage.Drawing>
                 <DrawingGroup>
@@ -1245,7 +1211,7 @@
                                         </Style.Triggers>
                                     </Style>
                                 </nodify:Node.Style>
-                                <ContentControl Content="{Binding}" />
+                                <ContentControl Content="{Binding}" ContentTemplateSelector="{StaticResource NodeViewSelector}" />
                             </nodify:Node>
                         </DataTemplate>
                     </nodify:NodifyEditor.ItemTemplate>

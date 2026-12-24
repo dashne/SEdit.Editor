@@ -1,4 +1,11 @@
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="clr-namespace:SEdit.Editor" xmlns:views="clr-namespace:SEdit.Editor.Nodes.nodeViews"
-                    xmlns:nodeVms="clr-namespace:SEdit.Editor.Nodes.nodeVms">
-    <DataTemplate DataType="{x:Type nodeVms:OffsetGeometryNodeVm}"><views:NodeContentView /></DataTemplate>
-</ResourceDictionary>
+<UserControl x:Class="SEdit.Editor.Nodes.nodeViews.OffsetGeometryNodeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:SEdit.Editor.Nodes.nodeViews">
+    <StackPanel>
+        <views:NodeContentView />
+        <StackPanel Style="{StaticResource NodeExtras}">
+            <!-- add items here -->
+        </StackPanel>
+    </StackPanel>
+</UserControl>
